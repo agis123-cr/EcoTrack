@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EcoTrack - Admin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>EcoTrack • Admin</h1>
+    <a class="btn small" href="/">Kembali</a>
+  </header>
+
+  <main class="container">
+    <!-- Login Box -->
+    <section id="loginBox" class="card">
+      <h2>Login Admin</h2>
+      <div class="row">
+        <label>Password</label>
+        <input type="password" id="adminPass" placeholder="Masukkan password">
+      </div>
+      <button class="btn primary" id="loginBtn">Login</button>
+      <div id="loginMsg" class="info"></div>
+    </section>
+
+    <!-- Admin Content -->
+    <section id="adminContent" class="hidden">
+      <section class="card">
+        <h2>Statistik</h2>
+        <div id="stats">Memuat...</div>
+      </section>
+
+      <section class="card">
+        <h2>Daftar Laporan (Admin)</h2>
+        <div id="adminList">Memuat...</div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">EcoTrack • Admin</footer>
+  <script>
+    const ADMIN_PW = "man4tangeranggokil";
+
+    const loginBox = document.getElementById("loginBox");
+    const adminContent = document.getElementById("adminContent");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginMsg = document.getElementById("loginMsg");
+
+    function checkLogin(){
+      if(localStorage.getItem("eco_admin") === "true"){
+        loginBox.classList.add("hidden");
+        adminContent.classList.remove("hidden");
+        loadStats();
+        loadAdminList();
+      }
+    }
+
+    loginBtn.addEventListener("click", () => {
+      const pw = document.getElementById("adminPass").value;
+      if(pw === ADMIN_PW){
+        localStorage.setItem("eco_admin", "true");
+        checkLogin();
+      } else {
+        loginMsg.textContent = "Password salah.";
+      }
+    });
+
+    async function loadStats(){
+      const res = await fetch('/api/stats');
+      const j = await res.json();
+      const s = j.counts.map(c=>`<div>${c.label}: ${c.cnt}</div>`).join('');
+      document.getElementById('stats').innerHTML = s || "Belum ada data.";
+    }
+
+    async function loadAdminList(){
+      const res = await fetch('/api/reports');
+      const data = await res.json();
+      const container = document.getElementById('adminList');
+      container.innerHTML = '';
+      data.forEach(r=>{
+        const div = document.createElement('div');
+        div.className = 'item';
+        const img = `<img src="${r.photo_url}" alt="foto">`;
+        const confirmBtn = `<select data-id="${r.id}" class="confirm-select">
+                              <option value="">--Konfirmasi--</option>
+                              <option value="Plastik">Plastik</option>
+                              <option value="Kertas">Kertas</option>
+                              <option value="Organik">Organik</option>
+                              <option value="Lainnya">Lainnya</option>
+                            </select>`;
+        div.innerHTML = img + `<div class="meta">
+          <div class="title">${r.description || '(tanpa deskripsi)'}</div>
+          <div class="sub">Pelapor: ${r.reporter_name || 'Anon'} • ${new Date(r.created_at).toLocaleString()}</div>
+          <div class="sub">Prediksi: ${r.predicted_label} • Konfirmasi: ${r.confirmed_label || '-'}</div>
+          <div style="margin-top:6px">${confirmBtn}</div>
+        </div>`;
+        container.appendChild(div);
+      });
+
+      document.querySelectorAll('.confirm-select').forEach(sel=>{
+        sel.addEventListener('change', async () => {
+          const id = sel.dataset.id;
+          const val = sel.value;
+          if (!val) return;
+          await fetch(`/api/report/${id}/confirm`, {
+            method: 'POST',
+            headers:{ 'Content-Type': 'application/json' },
+            body: JSON.stringify({ confirmed_label: val })
+          });
+          loadAdminList();
+          loadStats();
+        });
+      });
+    }
+
+    checkLogin();
+  </script>
+</body>
+</html>

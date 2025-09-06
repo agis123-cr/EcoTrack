@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EcoTrack - Madrasah</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>EcoTrack • Madrasah</h1>
+    <a class="btn small" href="/admin.html">Admin Dashboard</a>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Laporkan Sampah</h2>
+      <form id="reportForm">
+        <div class="row">
+          <label>Nama Pelapor</label>
+          <input type="text" id="reporter_name" placeholder="Nama (opsional)" />
+        </div>
+        <div class="row">
+          <label>Kelas / Lokasi</label>
+          <input type="text" id="kelas" placeholder="Contoh: Kelas 8A / Dekat Mushola" />
+        </div>
+        <div class="row">
+          <label>Deskripsi</label>
+          <input type="text" id="description" placeholder="Mis: banyak botol plastik di lapangan" />
+        </div>
+        <div class="row">
+          <label>Foto Sampah</label>
+          <input type="file" id="photo" accept="image/*" />
+        </div>
+        <div class="row coords hidden">
+          <label>Lokasi (opsional)</label>
+          <input type="text" id="lat" placeholder="lat" />
+          <input type="text" id="lon" placeholder="lon" />
+        </div>
+        <div class="row">
+          <button class="btn" type="button" id="getloc">Isi Lokasi Otomatis</button>
+          <button class="btn primary" type="submit">Kirim Laporan</button>
+        </div>
+      </form>
+      <div id="msg" class="info"></div>
+    </section>
+
+    <section class="card">
+      <h2>Daftar Laporan Terbaru</h2>
+      <div id="reportsList">Memuat...</div>
+    </section>
+  </main>
+
+  <footer class="footer">EcoTrack • Madrasah • MVP</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
